@@ -1,0 +1,26 @@
+{
+  "name": "app-template-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.11.0",
+  "scripts": {
+    "generate-api": "openapi-typescript openapi.json -o src/api.generated.ts",
+    "lint": "biome ci src vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "typecheck:python": "pyright --project ../backend/pyproject.toml",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "watch": "vite build --watch"
+  },
+  "dependencies": {"openapi-fetch": "^0.15.0"},
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.0",
+    "@types/node": "^24.0.0",
+    "openapi-typescript": "^7.10.0",
+    "pyright": "^1.1.407",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "vitest": "^4.1.12"
+  }
+}

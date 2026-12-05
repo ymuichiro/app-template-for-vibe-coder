@@ -1,0 +1,62 @@
+# Reference production topology. Requires real Azure Managed Identity availability,
+# an authenticated Redis endpoint and a private trusted TLS ingress on this host.
+# Not a standalone local-dev deployment. See README.
+services:
+  gateway:
+    image: ${APP_PROXY_IMAGE:?Set reviewed application gateway image}
+    ports:
+      - "127.0.0.1:8080:8080"
+    command: ["--config", "/app/template-config.toml"]
+    volumes:
+      - ./proxy/production.toml:/app/template-config.toml:ro
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set real HTTPS origin}
+      REDIS_URL: ${REDIS_URL:?Inject from secret manager}
+      OIDC_ISSUER: ${OIDC_ISSUER:?Set issuer}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?Set client ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Inject from secret manager}
+      SESSION_SIGNING_KEY: ${SESSION_SIGNING_KEY:?Inject from secret manager}
+      REFRESH_ENCRYPTION_KEY: ${REFRESH_ENCRYPTION_KEY:?Inject from secret manager}
+      CSRF_SECRET: ${CSRF_SECRET:?Inject from secret manager}
+      BACKEND_SERVICE_SECRET: ${BACKEND_SERVICE_SECRET:?Inject from secret manager}
+    networks: [private, egress]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 30s
+    depends_on: [backend]
+  backend:
+    image: ${APP_BACKEND_IMAGE:?Set reviewed application backend image}
+    environment:
+      APP_ENV: prod
+      SECRET_PROVIDER: azure
+      AZURE_AUTH_MODE: managed_identity
+      KEY_VAULT_URL: ${KEY_VAULT_URL:?Set vault URL}
+      # General config only. No API keys/passwords/tokens in backend environment.
+      APP_ID: ${APP_ID:-com.example.app-template}
+    networks: [private, egress]
+    # No published backend ports.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    healthcheck:
+      test: [CMD, /usr/bin/python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+networks:
+  private:
+    internal: true
+  egress:
+    # In actual deployment use firewall/network policy; bridge is NOT an allowlist.
+    driver: bridge

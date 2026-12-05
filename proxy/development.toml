@@ -1,0 +1,83 @@
+# Local native Proxy. Supply trusted localhost TLS certificates; register callback at IdP.
+config_version = 1
+
+[server]
+listen = "127.0.0.1:9443"
+public_origin = "https://localhost:9443"
+public_origin_env = "PUBLIC_ORIGIN"
+tls_cert = ".local/tls/cert.pem"
+tls_key = ".local/tls/key.pem"
+trusted_edge = false
+trust_forwarded_for = false
+development = false
+threads = 2
+shutdown_grace_seconds = 20
+body_idle_seconds = 30
+max_header_bytes = 32768
+max_active_requests = 128
+
+[redis]
+url_env = "REDIS_URL"
+key_prefix = "bap:app-template-dev:v1"
+command_timeout_ms = 1000
+
+[auth]
+csrf_secret_env = "CSRF_SECRET"
+csrf_ttl_seconds = 900
+max_in_flight = 8
+login_burst = 60
+
+[[auth.providers]]
+id = "primary"
+issuer_env = "OIDC_ISSUER"
+client_id_env = "OIDC_CLIENT_ID"
+client_secret_env = "OIDC_CLIENT_SECRET"
+scopes = ["openid", "profile", "offline_access"]
+transaction_ttl_seconds = 300
+timeout_ms = 5000
+
+[auth.session]
+issuer = "https://localhost:9443"
+audience = "bare-app-proxy-session"
+jwt_ttl_seconds = 900
+absolute_ttl_seconds = 604800
+idle_ttl_seconds = 1800
+signing_key_id = "v1"
+signing_key_env = "SESSION_SIGNING_KEY"
+refresh_encryption_key_env = "REFRESH_ENCRYPTION_KEY"
+
+[[backends]]
+id = "application"
+url = "http://127.0.0.1:8000"
+url_env = "APPLICATION_UPSTREAM"
+service_secret_env = "BACKEND_SERVICE_SECRET"
+connect_timeout_ms = 2000
+read_timeout_seconds = 30
+total_timeout_seconds = 60
+
+[[pools]]
+id = "default"
+max_in_flight = 16
+max_queued = 0
+max_wait_ms = 0
+
+[[routes]]
+id = "api"
+path_prefix = "/api/"
+backend = "application"
+pool = "default"
+max_body_bytes = 1048576
+[routes.rate]
+requests_per_second = 20
+burst = 40
+
+[assets]
+directory = "frontend/dist"
+index_file = "index.html"
+url_prefix = "/static/"
+spa_prefixes = ["/app/"]
+max_in_flight = 32
+
+[logging]
+level = "info"
+buffer_lines = 4096

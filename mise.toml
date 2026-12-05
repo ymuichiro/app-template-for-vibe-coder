@@ -1,0 +1,61 @@
+[tools]
+# Python は 3.13 系の互換性を確認する。ビルド対象のイメージは digest で固定する。
+python = "3.13"
+node = "24.23.0"
+uv = "0.13.10"
+pnpm = "10.11.0"
+"aqua:aquasecurity/trivy" = "0.76.2"
+
+[env]
+UV_PYTHON_DOWNLOADS = "never"
+UV_NO_PROGRESS = "1"
+SEMGREP_SEND_METRICS = "off"
+SEMGREP_ENABLE_VERSION_CHECK = "0"
+TRIVY_DISABLE_TELEMETRY = "true"
+TRIVY_SKIP_VERSION_CHECK = "true"
+
+[tasks.init]
+description = "初回のみ: ロックファイルを解決し API 型を生成"
+run = "bash scripts/init.sh"
+
+[tasks.sync]
+description = "確定済み依存をインストール（ネットワーク利用可能）"
+run = "bash scripts/sync.sh"
+
+[tasks.generate-api]
+run = "bash scripts/generate-api.sh"
+
+[tasks.dev]
+description = "静的ファイルをビルドし loopback の API を起動（Proxy は別途起動）"
+run = "bash scripts/dev.sh"
+
+[tasks.lint]
+run = "bash scripts/check.sh lint"
+
+[tasks.typecheck]
+run = "bash scripts/check.sh typecheck"
+
+[tasks.test]
+run = "bash scripts/check.sh test"
+
+[tasks.security-db]
+description = "Trivy の脆弱性 DB を更新（許可された外部通信）"
+run = "trivy --config security/trivy.yaml image --download-db-only"
+
+[tasks.security]
+run = "bash scripts/security.sh"
+
+[tasks.build]
+run = "pnpm --dir frontend run build"
+
+[tasks.check]
+description = "ローカル/CI 共通品質ゲート（依存はインストール済みであること）"
+run = "bash scripts/check.sh all"
+
+[tasks.images]
+description = "digest 指定済みのベースイメージを使って backend と gateway をビルド・検査"
+run = "bash scripts/images.sh"
+
+[tasks.proxy-smoke]
+description = "起動済み Proxy の外部境界を検査"
+run = "python scripts/proxy-smoke.py"

@@ -1,0 +1,13 @@
+:root {
+  color-scheme: light dark;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 44rem;
+  margin: 4rem auto;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}

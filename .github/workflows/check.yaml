@@ -1,0 +1,44 @@
+name: Release source checks
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: python uv
+          cache: 'false'
+      - name: Check tracked files, tool versions and shell syntax
+        run: |
+          if ! python scripts/check-tracked.py >/dev/null 2>&1; then
+            echo 'Tracked-file validation failed. Run python scripts/check-tracked.py locally.' >&2
+            exit 1
+          fi
+          python scripts/check-versions.py
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+      - name: Install locked Python dependencies
+        working-directory: backend
+        run: uv sync --locked
+      - name: Test backend and verify OpenAPI
+        working-directory: backend
+        env:
+          UV_OFFLINE: '1'
+        run: |
+          if ! uv run --locked --no-sync python -m pytest -q >/dev/null 2>&1; then
+            echo 'Backend tests failed. Run uv run --locked python -m pytest -q in backend.' >&2
+            exit 1
+          fi
+          uv run --locked --no-sync python -m app.export_openapi | diff -q - ../frontend/openapi.json

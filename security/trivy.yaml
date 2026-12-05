@@ -1,0 +1,16 @@
+scan:
+  disable-telemetry: true
+  skip-version-check: true
+  offline: true
+  skip-dirs:
+    - "**/.git"
+    - "**/.venv"
+    - "**/node_modules"
+    - "**/dist"
+    - "**/__pycache__"
+    - "**/.pytest_cache"
+    - "**/.ruff_cache"
+    - "**/.local"
+    - "security/rule-tests"
+vulnerability:
+  skip-vex-repo-update: true

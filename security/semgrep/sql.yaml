@@ -1,0 +1,15 @@
+rules:
+  - id: sql-select-star
+    languages: [generic]
+    severity: WARNING
+    message: Select only the required columns; review exceptions explicitly.
+    paths:
+      include: ['*.sql']
+    pattern-regex: '(?im)\bSELECT\s+(?:DISTINCT\s+)?\*\s+FROM\b'
+  - id: sql-write-without-where
+    languages: [generic]
+    severity: ERROR
+    message: UPDATE or DELETE without a WHERE clause requires explicit review.
+    paths:
+      include: ['*.sql']
+    pattern-regex: '(?im)\b(?:UPDATE\s+[^;]+?\s+SET\s+|DELETE\s+FROM\s+)(?:(?!\bWHERE\b)[^;])+(?:;|\z)'
