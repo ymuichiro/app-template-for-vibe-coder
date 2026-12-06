@@ -9,13 +9,9 @@ pnpm = "10.11.0"
 [env]
 UV_PYTHON_DOWNLOADS = "never"
 UV_NO_PROGRESS = "1"
-SEMGREP_SEND_METRICS = "off"
-SEMGREP_ENABLE_VERSION_CHECK = "0"
-TRIVY_DISABLE_TELEMETRY = "true"
-TRIVY_SKIP_VERSION_CHECK = "true"
 
 [tasks.init]
-description = "初回のみ: ロックファイルを解決し API 型を生成"
+description = "依存ロックを更新して同期"
 run = "bash scripts/init.sh"
 
 [tasks.sync]
@@ -49,7 +45,7 @@ run = "bash scripts/security.sh"
 run = "pnpm --dir frontend run build"
 
 [tasks.check]
-description = "ローカル/CI 共通品質ゲート（依存はインストール済みであること）"
+description = "ローカル品質ゲート（依存の同期後に実行）"
 run = "bash scripts/check.sh all"
 
 [tasks.images]

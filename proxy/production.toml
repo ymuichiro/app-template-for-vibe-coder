@@ -5,10 +5,8 @@ config_version = 1
 [server]
 listen = "0.0.0.0:8080"
 public_origin = "https://app.example.com"
-public_origin_env = "PUBLIC_ORIGIN"
 trusted_edge = true
 trust_forwarded_for = true
-development = false
 threads = 2
 shutdown_grace_seconds = 20
 body_idle_seconds = 30

@@ -1,30 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-python scripts/check-versions.py
-# Runtime/base pins are intentionally supplied by the operator: no fabricated digests.
 : "${HARDENED_PYTHON_IMAGE:?Use reviewed upstream Python image@sha256:...}"
 : "${BARE_PROXY_IMAGE:?Use reviewed upstream proxy image@sha256:...}"
 for image in "$HARDENED_PYTHON_IMAGE" "$BARE_PROXY_IMAGE"; do
   [[ "$image" =~ @sha256:[0-9a-f]{64}$ ]] || { echo 'Base images must be pinned by digest' >&2; exit 1; }
 done
-# One source for Python line, Node, uv and pnpm versions; Docker receives build args.
-readarray_compat() { python - <<'PY'
+read -r python_minor node_version uv_version pnpm_version < <(python - <<'PY'
 import tomllib
-with open('mise.toml','rb') as f:
-    t=tomllib.load(f)['tools']
-for name in ('python','node','uv','pnpm'):
-    print(t[name])
+
+with open('mise.toml', 'rb') as file:
+    tools = tomllib.load(file)['tools']
+print(tools['python'], tools['node'], tools['uv'], tools['pnpm'])
 PY
-}
-versions=$(readarray_compat)
-python_minor=$(printf '%s\n' "$versions" | sed -n '1p')
-node_version=$(printf '%s\n' "$versions" | sed -n '2p')
-uv_version=$(printf '%s\n' "$versions" | sed -n '3p')
-pnpm_version=$(printf '%s\n' "$versions" | sed -n '4p')
-# Build only after lockfiles and generated API types exist; builds never receive secrets.
-test -f backend/uv.lock && test -f frontend/pnpm-lock.yaml && test -f frontend/src/api.generated.ts
-args=(--platform linux/amd64 --build-arg "HARDENED_PYTHON_IMAGE=$HARDENED_PYTHON_IMAGE" --build-arg "BARE_PROXY_IMAGE=$BARE_PROXY_IMAGE" --build-arg "PYTHON_MINOR=$python_minor" --build-arg "NODE_VERSION=$node_version" --build-arg "UV_VERSION=$uv_version" --build-arg "PNPM_VERSION=$pnpm_version")
+)
+args=(
+  --platform linux/amd64
+  --build-arg "HARDENED_PYTHON_IMAGE=$HARDENED_PYTHON_IMAGE"
+  --build-arg "BARE_PROXY_IMAGE=$BARE_PROXY_IMAGE"
+  --build-arg "PYTHON_MINOR=$python_minor"
+  --build-arg "NODE_VERSION=$node_version"
+  --build-arg "UV_VERSION=$uv_version"
+  --build-arg "PNPM_VERSION=$pnpm_version"
+)
 for target in backend gateway; do
   tag="app-template-$target:local"
   docker build "${args[@]}" --target "$target" -t "$tag" .

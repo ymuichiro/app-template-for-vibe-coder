@@ -11,6 +11,5 @@ scan:
     - "**/.pytest_cache"
     - "**/.ruff_cache"
     - "**/.local"
-    - "security/rule-tests"
 vulnerability:
   skip-vex-repo-update: true

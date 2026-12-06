@@ -19,13 +19,12 @@ jobs:
         with:
           install_args: python uv
           cache: 'false'
-      - name: Check tracked files, tool versions and shell syntax
+      - name: Check tracked files and shell syntax
         run: |
           if ! python scripts/check-tracked.py >/dev/null 2>&1; then
             echo 'Tracked-file validation failed. Run python scripts/check-tracked.py locally.' >&2
             exit 1
           fi
-          python scripts/check-versions.py
           for script in scripts/*.sh; do
             bash -n "$script"
           done

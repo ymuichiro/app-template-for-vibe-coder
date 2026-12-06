@@ -4,12 +4,8 @@ config_version = 1
 [server]
 listen = "127.0.0.1:9443"
 public_origin = "https://localhost:9443"
-public_origin_env = "PUBLIC_ORIGIN"
 tls_cert = ".local/tls/cert.pem"
 tls_key = ".local/tls/key.pem"
-trusted_edge = false
-trust_forwarded_for = false
-development = false
 threads = 2
 shutdown_grace_seconds = 20
 body_idle_seconds = 30

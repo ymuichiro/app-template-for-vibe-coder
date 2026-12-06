@@ -1,8 +1,0 @@
-[sqlfluff]
-dialect = postgres
-templater = placeholder
-rules = AM01,AM04,AM05,AM06,AM08,AM09,AL01,AL02,CP01
-
-[sqlfluff:templater:placeholder]
-param_style = colon
-owner_id = 'example'

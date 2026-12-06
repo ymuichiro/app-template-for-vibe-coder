@@ -6,11 +6,9 @@ services:
     image: ${APP_PROXY_IMAGE:?Set reviewed application gateway image}
     ports:
       - "127.0.0.1:8080:8080"
-    command: ["--config", "/app/template-config.toml"]
     volumes:
       - ./proxy/production.toml:/app/template-config.toml:ro
     environment:
-      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set real HTTPS origin}
       REDIS_URL: ${REDIS_URL:?Inject from secret manager}
       OIDC_ISSUER: ${OIDC_ISSUER:?Set issuer}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?Set client ID}
@@ -33,12 +31,7 @@ services:
   backend:
     image: ${APP_BACKEND_IMAGE:?Set reviewed application backend image}
     environment:
-      APP_ENV: prod
-      SECRET_PROVIDER: azure
-      AZURE_AUTH_MODE: managed_identity
       KEY_VAULT_URL: ${KEY_VAULT_URL:?Set vault URL}
-      # General config only. No API keys/passwords/tokens in backend environment.
-      APP_ID: ${APP_ID:-com.example.app-template}
     networks: [private, egress]
     # No published backend ports.
     read_only: true

@@ -14,7 +14,7 @@ def main() -> None:
     context = ssl.create_default_context(cafile=os.environ.get("PROXY_SMOKE_CA_FILE"))
     cases = [
         ("GET", "/api/me", 401),
-        ("POST", "/internal/storage/authorize", None),
+        ("POST", "/internal/check", None),
         ("GET", "/api/%2e%2e/%2e%2e/etc/passwd", None),
         ("GET", "/static/%2e%2e/%2e%2e/etc/passwd", None),
     ]
