@@ -1,9 +1,10 @@
 """一般設定と、起動時に取得するシークレット。"""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
+from pydantic.fields import FieldInfo
 from pydantic_settings import BaseSettings
 
 KEYRING_PROVIDER: Literal["keyring"] = "keyring"
@@ -18,6 +19,10 @@ class Settings(BaseSettings):
     key_vault_url: str | None = None
     azure_client_id: str | None = None
 
+    @property
+    def keyring_service(self) -> str:
+        return f"{self.app_id}.{self.app_env}"
+
     @model_validator(mode="after")
     def validate_provider(self) -> Self:
         if self.app_env == "prod" and self.secret_provider != AZURE_PROVIDER:
@@ -30,7 +35,7 @@ def _secret_reader(settings: Settings) -> Callable[[str], str | None]:
         import keyring
 
         backend = keyring.get_keyring()
-        service = f"{settings.app_id}.{settings.app_env}"
+        service = settings.keyring_service
         return lambda alias: backend.get_password(service, alias)
 
     from azure.identity import AzureCliCredential, ManagedIdentityCredential
@@ -51,7 +56,21 @@ def _secret_reader(settings: Settings) -> Callable[[str], str | None]:
 class Secrets(BaseModel):
     model_config = ConfigDict(hide_input_in_errors=True)
 
-    backend_service_secret: SecretStr = Field(validation_alias="BACKEND_SERVICE_SECRET")
+    backend_service_secret: SecretStr = Field(
+        validation_alias="BACKEND_SERVICE_SECRET",
+        description=(
+            "Bare App Proxy と FastAPI の間で使う共有シークレットです。"
+            "ランダムな 32 文字以上の可視 ASCII を用意し、Proxy にも同じ値を設定してください。"
+        ),
+    )
+
+    @classmethod
+    def fields_by_alias(cls) -> Iterator[tuple[str, FieldInfo]]:
+        for name, field in cls.model_fields.items():
+            alias = field.validation_alias
+            if not isinstance(alias, str):
+                raise RuntimeError(f"Secret {name} requires a string validation_alias")
+            yield alias, field
 
     @classmethod
     def load(cls) -> Self:
@@ -63,10 +82,7 @@ class Secrets(BaseModel):
             ) from None
 
         values: dict[str, str] = {}
-        for name, field in cls.model_fields.items():
-            alias = field.validation_alias
-            if not isinstance(alias, str):
-                raise RuntimeError(f"Secret {name} requires a string validation_alias")
+        for alias, _ in cls.fields_by_alias():
             try:
                 value = read_secret(alias)
             except Exception:

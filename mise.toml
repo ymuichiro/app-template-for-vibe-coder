@@ -25,6 +25,13 @@ run = "bash scripts/generate-api.sh"
 description = "静的ファイルをビルドし loopback の API を起動（Proxy は別途起動）"
 run = "bash scripts/dev.sh"
 
+[tasks.secrets-setup]
+description = "未登録の開発用シークレットを Keyring に対話登録"
+dir = "backend"
+interactive = true
+lock = true
+run = "uv run --locked --no-sync python -m app.secrets_setup"
+
 [tasks.lint]
 run = "bash scripts/check.sh lint"
 
