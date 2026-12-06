@@ -14,3 +14,9 @@
 - テスト用 OIDC Provider 経由で、ログインから認証後のプロフィール取得と静的ファイル配信までを HTTP で確認した。画面表示は未確認。Azure CLI と Managed Identity の選択、Key Vault の資格情報取得は SDK のモックで検証した。
 
 実環境の Key Vault と Managed Identity、本番 IdP、配置先の Landlock と外向き通信制限は未検証。リリースタグ用 Workflow は未実行。
+
+## 開発用シークレットの対話登録
+
+2026 年 12 月 7 日、macOS arm64 で入力の非表示、不正値の拒否、キーチェーンへの保存、再実行時のスキップ、FastAPI からの読み取りを確認した。テスト用項目は削除済み。Linux の実ストアは未検証。
+
+mise 2026.11.3 で `mise run check` が通過した。バックエンド 20 件（対話登録 7 件）とフロントエンド 2 件が成功した。

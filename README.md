@@ -14,23 +14,22 @@ mise run sync
 
 ## 開発
 
-サービス資格情報はランダムな 32 文字以上の可視 ASCII を使う。
-
 ### Keyring（既定）
 
-サービス名は `<APP_ID>.dev`。アプリごとに `APP_ID` を設定する。以下は既定値の例。OS の資格情報ストアが選ばれたことを確認し、対話入力で登録する。
+セットアップ後、リポジトリのルートで実行する。
 
 ```bash
-cd backend
-uv run --locked python -c 'import keyring; print(keyring.get_keyring())'
-uv run --locked keyring set com.example.app-template.dev BACKEND_SERVICE_SECRET
-cd ..
+mise run secrets-setup
 mise run dev
 ```
 
+未登録の項目だけ説明付きで表示し、入力値を非表示のまま OS の資格情報ストアに登録する。登録先は `<APP_ID>.dev`。登録と起動で同じ `APP_ID` を使う。 [シークレットの定義](backend/app/settings.py)
+
+保存先は macOS キーチェーン、Linux の Secret Service または KWallet。Keyring が複数の保存先を選ぶ場合は、登録時と起動時に `PYTHON_KEYRING_BACKEND` で同じバックエンドを指定する。Secret Service の指定例は `keyring.backends.SecretService.Keyring`。
+
 ### Azure CLI
 
-開発用 Key Vault に `backend-service-secret` を登録し、取得権限のあるアカウントでサインインする。
+開発用 Key Vault の `backend-service-secret` にランダムな 32 文字以上の可視 ASCII を登録し、取得権限のあるアカウントでサインインする。
 
 ```bash
 az login
