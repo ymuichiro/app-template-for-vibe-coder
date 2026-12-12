@@ -1,7 +1,7 @@
 # Build with mise run images to supply the base image references and tool versions.
 ARG HARDENED_PYTHON_IMAGE
 ARG BARE_PROXY_IMAGE
-FROM ghcr.io/astral-sh/uv@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv-bin
+FROM ghcr.io/astral-sh/uv@sha256:c27ad011934a5ce853963fef628d402706dac38f6621bf9ccdae416e8fb225e8 AS uv-bin
 FROM ${HARDENED_PYTHON_IMAGE:-scratch} AS python-build
 USER 0:0
 ARG PYTHON_MINOR
