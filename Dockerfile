@@ -42,7 +42,7 @@ RUN pnpm run build
 
 FROM ${BARE_PROXY_IMAGE:-scratch} AS proxy-dist
 
-FROM public.ecr.aws/amazonlinux/amazonlinux@sha256:a94c1bf58d6b2bfea28d95c1e472431fb492ab3267d91ff0a79100c68f888fbc AS gateway
+FROM public.ecr.aws/amazonlinux/amazonlinux@sha256:9de81335e303741c2ec502a073ab4a4f8c81f0fca8c9e69331c60f93960d9072 AS gateway
 USER 0:0
 # Use signed packages from the same Amazon Linux 2023 repository snapshot.
 RUN microdnf --releasever=2023.12.20261204 --setopt=install_weak_deps=0 -y update \
