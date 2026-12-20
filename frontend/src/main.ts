@@ -8,7 +8,7 @@ async function showProfile(): Promise<void> {
     const { data, response } = await api.GET("/api/me");
     element.textContent = profileMessage(response.status, data?.user_id);
   } catch {
-    element.textContent = "通信に失敗しました。";
+    element.textContent = "Could not connect to the server.";
   }
 }
 

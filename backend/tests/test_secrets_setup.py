@@ -12,7 +12,7 @@ from app.settings import Secrets
 SERVICE = "com.example.secrets-setup-test.dev"
 BACKEND_ALIAS = "BACKEND_SERVICE_SECRET"
 EXTRA_ALIAS = "TEST_EXTRA_VALUE"
-EXTRA_DESCRIPTION = "追加した開発用シークレットを入力してください。"
+EXTRA_DESCRIPTION = "Enter the additional development secret."
 BACKEND_VALUE = "b" * 40
 EXTRA_VALUE = "e" * 40
 

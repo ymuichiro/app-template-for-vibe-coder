@@ -1,5 +1,5 @@
 [tools]
-# Python は 3.13 系の互換性を確認する。ビルド対象のイメージは digest で固定する。
+# Check Python 3.13 compatibility and pin build images by digest.
 python = "3.13"
 node = "24.23.0"
 uv = "0.13.10"
@@ -11,26 +11,33 @@ UV_PYTHON_DOWNLOADS = "never"
 UV_NO_PROGRESS = "1"
 
 [tasks.init]
-description = "依存ロックを更新して同期"
+description = "Update dependency lockfiles and sync"
 run = "bash scripts/init.sh"
 
 [tasks.sync]
-description = "確定済み依存をインストール（ネットワーク利用可能）"
+description = "Install locked dependencies (network access allowed)"
 run = "bash scripts/sync.sh"
 
 [tasks.generate-api]
 run = "bash scripts/generate-api.sh"
 
 [tasks.dev]
-description = "静的ファイルをビルドし loopback の API を起動（Proxy は別途起動）"
+description = "Build static assets and start the loopback API (start the Proxy separately)"
 run = "bash scripts/dev.sh"
 
-[tasks.secrets-setup]
-description = "未登録の開発用シークレットを Keyring に対話登録"
+[tasks.setup]
+description = "Configure development settings and secrets"
 dir = "backend"
 interactive = true
 lock = true
 run = "uv run --locked --no-sync python -m app.secrets_setup"
+
+[tasks.secrets-setup]
+description = "Register missing development secrets in Keyring"
+dir = "backend"
+interactive = true
+lock = true
+run = "uv run --locked --no-sync python -m app.secrets_setup secrets"
 
 [tasks.lint]
 run = "bash scripts/check.sh lint"
@@ -42,7 +49,7 @@ run = "bash scripts/check.sh typecheck"
 run = "bash scripts/check.sh test"
 
 [tasks.security-db]
-description = "Trivy の脆弱性 DB を更新（許可された外部通信）"
+description = "Update the Trivy vulnerability database (network access allowed)"
 run = "trivy --config security/trivy.yaml image --download-db-only"
 
 [tasks.security]
@@ -52,13 +59,13 @@ run = "bash scripts/security.sh"
 run = "pnpm --dir frontend run build"
 
 [tasks.check]
-description = "ローカル品質ゲート（依存の同期後に実行）"
+description = "Run local quality checks after syncing dependencies"
 run = "bash scripts/check.sh all"
 
 [tasks.images]
-description = "digest 指定済みのベースイメージを使って backend と gateway をビルド・検査"
+description = "Build and scan the backend and gateway with digest-pinned base images"
 run = "bash scripts/images.sh"
 
 [tasks.proxy-smoke]
-description = "起動済み Proxy の外部境界を検査"
+description = "Smoke-test the running Proxy's public boundary"
 run = "python scripts/proxy-smoke.py"

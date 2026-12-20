@@ -1,11 +1,11 @@
 # Development rules
 
-このテンプレートを用いるアプリケーションの共通ルール。権限や承認を追加するものではない。
+These rules apply to applications built from this template. They grant no additional permissions or approvals.
 
-- 一般設定は `Settings`、シークレットは `Secrets` に集約する。開発では Keyring の自動選択か Azure CLI と開発用 Key Vault、本番では Managed Identity と本番用 Key Vault を使う。`.env` / `.env.example` を追加しない。秘密を環境変数、ログ、起動引数、Git、イメージに書き出さない。Bare App Proxy が読み取る環境変数だけを例外とする。
-- API の認証は Bare App Proxy に任せ、FastAPI は `require_user` でサービス資格情報を照合する。公開 API は保護済みの `api` Router に登録し、リソースへの権限は業務側で確認する。`/internal/**` と backend ポートは非公開にする。
-- ユーザー入力をファイルパス、コマンド、SQL に連結しない。ファイル本体は backend へ送らない。
-- Python は uv、フロントエンドは pnpm / Vite。API 型は OpenAPI から生成し、strict 型検査を維持する。ツールの版は `mise.toml` で管理する。`mise run images` に検証済みの上流イメージ digest を渡し、Hardened Container の ENTRYPOINT と非 root を維持する。
-- `mise run check` と関連テストを実行する。ビルドや配置に関わる変更は `mise run images` と実 Proxy の smoke test で検証する。検査は Trivy と Ruff の既存機能を優先し、重複する依存を増やさない。
-- 検査対象コード・秘密・結果を外部 SaaS に送信しない。依存取得と Trivy DB 更新のみ事前実施する。CI / Dependabot は GitHub を使用する明示的例外。本番資格情報は AI エージェントの開発環境へ付与しない。
-- Lock と API 生成物を Git 管理し、更新は差分を確認する。実行できなかったテストは未実施と記録する。対象外機能を増やすより、必要な安全策に限定する。
+- Keep general configuration in `Settings` and secrets in `Secrets`. For development, use Keyring with automatic backend selection or Azure CLI with a development Key Vault. For production, use a managed identity and a production Key Vault. Do not add `.env` or `.env.example`. Keep secrets out of environment variables, logs, startup arguments, Git, and container images. Environment variables read by Bare App Proxy are the only exception.
+- Let Bare App Proxy authenticate API requests. FastAPI verifies the service credential through `require_user`. Register public endpoints on the protected `api` router and enforce resource authorization in the application. Keep `/internal/**` and the backend port private.
+- Do not concatenate user input into file paths, commands, or SQL. Keep file contents out of the backend.
+- Use uv for Python and pnpm with Vite for the frontend. Generate API types from OpenAPI and maintain strict type checking. Manage tool versions in `mise.toml`. Pass verified upstream image digests to `mise run images` and preserve the hardened container's `ENTRYPOINT` and non-root user.
+- Run `mise run check` and relevant tests. For changes to builds or deployment, run `mise run images` and smoke-test an actual Proxy instance. Prefer built-in Trivy and Ruff checks and avoid redundant dependencies.
+- Keep code under inspection, secrets, and results out of external SaaS. Limit advance downloads to dependencies and Trivy database updates. GitHub use for CI and Dependabot is an explicit exception. Keep production credentials out of AI agent development environments.
+- Track lockfiles and generated API artifacts in Git and review their diffs when they change. Record any tests you could not run. Limit changes to the safeguards required by the task.

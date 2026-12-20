@@ -1,4 +1,4 @@
-"""Bare App Proxy v1 のサービス資格情報とユーザー ID を受け取る。"""
+"""Verify Bare App Proxy v1 service credentials and read the user ID."""
 
 import hmac
 from typing import Annotated, cast
