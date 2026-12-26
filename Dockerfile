@@ -27,7 +27,7 @@ USER 10001:10001
 EXPOSE 8000
 CMD ["/opt/venv/bin/python", "-m", "uvicorn", "app.main:app", "--app-dir", "/app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--no-proxy-headers"]
 
-FROM node@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS frontend-build
+FROM node@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS frontend-build
 ARG NODE_VERSION
 ARG PNPM_VERSION
 WORKDIR /build
