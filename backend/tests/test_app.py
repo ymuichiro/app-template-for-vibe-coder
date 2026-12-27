@@ -41,7 +41,10 @@ def client(keyring_backend: Mock) -> Iterator[TestClient]:
 def test_default_provider(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("SECRET_PROVIDER", raising=False)
     monkeypatch.delenv("APP_ENV", raising=False)
-    assert Settings().secret_provider == KEYRING_PROVIDER
+    monkeypatch.delenv("APP_ID", raising=False)
+    settings = Settings()
+    assert settings.secret_provider == KEYRING_PROVIDER
+    assert settings.keyring_service == "com.example.app-template.dev"
 
 
 def test_production_cannot_use_keyring(monkeypatch: pytest.MonkeyPatch) -> None:

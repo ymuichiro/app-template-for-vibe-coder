@@ -1,6 +1,6 @@
 # Development rules
 
-These rules apply to applications built from this template. They grant no additional permissions or approvals.
+These rules apply to applications built from Seedvarin. They grant no additional permissions or approvals.
 
 - Keep general configuration in `Settings` and secrets in `Secrets`. For development, use Keyring with automatic backend selection or Azure CLI with a development Key Vault. For production, use a managed identity and a production Key Vault. Do not add `.env` or `.env.example`. Keep secrets out of environment variables, logs, startup arguments, Git, and container images. Environment variables read by Bare App Proxy are the only exception.
 - Let Bare App Proxy authenticate API requests. FastAPI verifies the service credential through `require_user`. Register public endpoints on the protected `api` router and enforce resource authorization in the application. Keep `/internal/**` and the backend port private.

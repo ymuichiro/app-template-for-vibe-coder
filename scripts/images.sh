@@ -24,7 +24,7 @@ args=(
   --build-arg "PNPM_VERSION=$pnpm_version"
 )
 for target in backend gateway; do
-  tag="app-template-$target:local"
+  tag="seedvarin-$target:local"
   docker build "${args[@]}" --target "$target" -t "$tag" .
   # Local image only; no registry image lookup. Mask secret findings.
   if ! trivy --config security/trivy.yaml image --image-src docker --skip-db-update --skip-java-db-update --skip-check-update --scanners secret --exit-code 1 --quiet "$tag" >/dev/null 2>&1; then
@@ -32,5 +32,8 @@ for target in backend gateway; do
   fi
   trivy --config security/trivy.yaml image --image-src docker --skip-db-update --skip-java-db-update --skip-check-update --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 "$tag"
 done
+for target in backend gateway; do
+  docker tag "seedvarin-$target:local" "app-template-$target:local"
+done
 # Upstream launcher must still be in effect; no --entrypoint override.
-docker run --rm --platform linux/amd64 --network none --cap-drop ALL --security-opt no-new-privileges --read-only app-template-backend:local /usr/bin/python3 --version
+docker run --rm --platform linux/amd64 --network none --cap-drop ALL --security-opt no-new-privileges --read-only seedvarin-backend:local /usr/bin/python3 --version

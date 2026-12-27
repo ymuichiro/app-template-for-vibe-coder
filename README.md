@@ -1,4 +1,4 @@
-<h1 align="center">App Template for Vibe Coding</h1>
+<h1 align="center">Seedvarin · App Template for Vibe Coding</h1>
 
 <p align="center"><strong>Keep your AI coding agent focused on the UI and business logic.</strong></p>
 <p align="center">A FastAPI and Vite starter with OIDC, sessions and optional file transfers through Bare App Proxy.</p>
@@ -21,6 +21,8 @@ Bare App Proxy handles OIDC sign-in, sessions and static asset delivery, so you 
 
 When your app needs uploads or downloads, you can configure the Proxy to carry file bytes to Azure Blob Storage or Amazon S3. Your app owns file records and access decisions through the integration hooks. The starter enables sign-in and API routing. File transfer is an optional integration. [Bare App Proxy integration guide](https://github.com/ymuichiro/bare-app-proxy/blob/f5c387db5611ef875c839106519dd291a9f63aca/docs/INTEGRATION.md)
 
+If you are deploying prebuilt OCI images, refer to the [distribution instructions](docs/RELEASE.md) included in the runtime archive.
+
 ## Quickstart
 
 Use Git, Bash and **mise 2026.12.3 or later** on macOS or Linux. Run these commands from the repository root.
@@ -38,6 +40,10 @@ Quickstart uses defaults and prompts only for missing required values. Run `mise
 Local edits to general settings go in Git-ignored `.local/settings.json`. Environment variables take precedence. Secret input is hidden and saved under `<APP_ID>.dev` in macOS Keychain, Linux Secret Service or KWallet. If Keyring selects multiple backends, set the same `PYTHON_KEYRING_BACKEND` for setup and startup.
 
 Define fields in [Settings or Secrets](backend/app/settings.py). Use `description` for help and `json_schema_extra` for `group` and `quickstart`. Fields without defaults are required.
+
+### Upgrade from Application Template
+
+Keep the existing `APP_ID`, `APP_ENV`, Keyring or Key Vault, Redis, public origin and OIDC configuration. The default Keyring service is `com.example.app-template.dev`. To retain existing browser sessions, keep the Redis key prefix and session signing, refresh encryption and CSRF keys. Existing secrets and callback registrations can be reused.
 
 ### Sign in through the Proxy
 
@@ -101,6 +107,8 @@ export BARE_PROXY_IMAGE='registry.example/your-project/bare-app-proxy@sha256:<ac
 mise run images
 ```
 
+The local image names are `seedvarin-backend:local` and `seedvarin-gateway:local`. The `app-template-*:local` aliases remain available for existing development scripts.
+
 ### Configure the deployment
 
 - **Gateway.** Register the public origin's `/auth/callback` URL with your OIDC provider. Scope the Proxy's environment credentials to the gateway container. Supply a single authenticated Redis endpoint and the same service secret that FastAPI reads from Key Vault. [Production Proxy configuration](proxy/production.toml)
@@ -120,6 +128,14 @@ Fetch the Trivy database before the first run, then run the local quality gate. 
 ```bash
 mise run security-db
 mise run check
+```
+
+## Runtime archive packaging
+
+v0.1.2 updates the runtime archive packaging. The bundled OCI images and API are version v0.1.1. You can create a separate archive with installation instructions, reference configuration and dependency notices from the verified OCI archive without changing its images or overwriting the input.
+
+```bash
+python3 scripts/package-release.py /path/to/verified-oci-release.tar.gz /path/to/new-release.tar.gz
 ```
 
 ## License

@@ -1,9 +1,16 @@
 # Build with mise run images to supply the base image references and tool versions.
 ARG HARDENED_PYTHON_IMAGE
 ARG BARE_PROXY_IMAGE
+ARG AL2023_RELEASE=2023.12.20261211
 FROM ghcr.io/astral-sh/uv@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv-bin
-FROM ${HARDENED_PYTHON_IMAGE:-scratch} AS python-build
+FROM ${HARDENED_PYTHON_IMAGE:-scratch} AS python-base
 USER 0:0
+ARG AL2023_RELEASE
+# Apply signed security updates on top of the pinned hardened runtime.
+RUN microdnf --releasever="$AL2023_RELEASE" --setopt=install_weak_deps=0 -y update \
+    && microdnf clean all
+
+FROM python-base AS python-build
 ARG PYTHON_MINOR
 ARG UV_VERSION
 WORKDIR /build
@@ -15,8 +22,7 @@ ENV UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --locked --no-dev --python /usr/bin/python3 --no-cache
 
-FROM ${HARDENED_PYTHON_IMAGE:-scratch} AS backend
-USER 0:0
+FROM python-base AS backend
 ENV APP_ENV=prod SECRET_PROVIDER=azure
 WORKDIR /app
 COPY --from=python-build --chown=0:0 /opt/venv /opt/venv
@@ -44,9 +50,10 @@ FROM ${BARE_PROXY_IMAGE:-scratch} AS proxy-dist
 
 FROM public.ecr.aws/amazonlinux/amazonlinux@sha256:a94c1bf58d6b2bfea28d95c1e472431fb492ab3267d91ff0a79100c68f888fbc AS gateway
 USER 0:0
+ARG AL2023_RELEASE
 # Use signed packages from the same Amazon Linux 2023 repository snapshot.
-RUN microdnf --releasever=2023.12.20261204 --setopt=install_weak_deps=0 -y update \
-    && microdnf --releasever=2023.12.20261204 --setopt=install_weak_deps=0 -y install \
+RUN microdnf --releasever="$AL2023_RELEASE" --setopt=install_weak_deps=0 -y update \
+    && microdnf --releasever="$AL2023_RELEASE" --setopt=install_weak_deps=0 -y install \
         openssl-libs-3.5.8-1.amzn2023.0.5 \
         zlib-1.2.11-33.amzn2023.0.6 \
         libzstd-1.5.7-2.amzn2023.0.1 \

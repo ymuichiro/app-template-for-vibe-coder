@@ -20,3 +20,12 @@ Live Key Vault and managed identity integration, the production identity provide
 On December 7, 2026, validation on macOS arm64 covered hidden input, invalid value rejection, Keychain storage, skipping existing entries on rerun, and FastAPI reading the stored values. The test entries were removed. Linux credential stores remain unverified.
 
 `mise run check` passed with mise 2026.11.3, covering 20 backend tests, including 7 interactive setup tests, and 2 frontend tests.
+
+## v0.1.2 packaging update
+
+The runtime archive includes deployment instructions, reference configuration and license notices. The bundled OCI images are byte-identical to v0.1.1.
+
+- On December 16, 2026, isolated Linux amd64 images on Docker Desktop were exercised over HTTP with test OIDC, authenticated Redis and synthetic Managed Identity and Key Vault. Gateway-to-backend authorization, profile retrieval, rejection of mismatched credentials, startup failure after identity rejection and recovery were all verified.
+- On December 21, 2026, the same gateway OCI static assets were exercised in the browser with a synthetic loopback API. The 1280 px layout covered sign-in, successful display, retries after 503 or incomplete 200 responses, 401 and focus after retry, loading and success. The 320 px dark layout covered long-ID wrapping, literal tag-like text and horizontal overflow. Retry and focus after the 10-second timeout were also verified.
+
+Landlock was unavailable for the Linux amd64 OCI under emulation on the Docker Desktop arm64 host. Native Linux amd64 enforcement must be verified on the target host. Live Managed Identity, Key Vault, IdP, outbound network restrictions and deployed browser authentication remain unverified. The release-tag workflow has not run.

@@ -22,8 +22,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
 
 app = FastAPI(
-    title="Application template",
-    version="0.1.0",
+    title="Seedvarin",
+    version="0.1.1",
     lifespan=lifespan,
     openapi_url=None,
 )

@@ -1,10 +1,12 @@
-# App Template for Vibe Coding
+# Seedvarin · App Template for Vibe Coding
 
 [English](README.md) · [Azure の構成図](README.md#azure-reference-architecture) · [MIT ライセンス](LICENSE)
 
 FastAPI と Vite を Bare App Proxy でつなぐ、AI と一緒にアプリを開発するためのオープンソーステンプレートです。OIDC ログインとセッション、静的ファイルの配信を Proxy に任せ、画面や業務フローの実装に集中できます。FastAPI は確認済みのユーザー ID を受け取り、アプリ側で各リソースへのアクセス権限を判定します。Vite 側の API 型は OpenAPI から生成します。
 
 アップロードやダウンロードが必要になったら、Proxy から Azure Blob Storage または Amazon S3 へのファイル転送を追加できます。アプリは連携フックを通じてファイル情報とアクセス権限を管理します。テンプレートの初期構成ではログインと API 転送を有効にしています。 [Bare App Proxy の連携ガイド](https://github.com/ymuichiro/bare-app-proxy/blob/f5c387db5611ef875c839106519dd291a9f63aca/docs/INTEGRATION.md)
+
+ビルド済みOCIイメージを導入する場合は、実行版アーカイブに同梱する[配布手順](docs/RELEASE.md)を参照してください。
 
 ## クイックスタート
 
@@ -23,6 +25,10 @@ mise run dev
 一般設定の変更は Git 管理外の `.local/settings.json` に保存します。環境変数が優先されます。シークレットは入力を隠し、macOS キーチェーン、Linux の Secret Service または KWallet の `<APP_ID>.dev` に保存します。Keyring が複数の保存先を選ぶ場合は、登録と起動で同じ `PYTHON_KEYRING_BACKEND` を指定します。
 
 項目の追加先は [Settings または Secrets](backend/app/settings.py) です。`description` に説明、`json_schema_extra` に `group` と `quickstart` を指定します。既定値がない項目は必須です。
+
+### 旧 Application Template からの引き継ぎ
+
+旧版の `APP_ID` と `APP_ENV`、Keyring または Key Vault、Redis、公開 origin と OIDC 設定を使用します。既定の Keyring サービスは `com.example.app-template.dev` です。旧版のブラウザーセッションを引き継ぐときは、同じ Redis キー接頭辞とセッション・更新・CSRF の各鍵を使います。保存済みのシークレットやコールバックの再登録は不要です。
 
 ### Proxy でログインする
 
@@ -63,6 +69,8 @@ export BARE_PROXY_IMAGE='registry.example/your-project/bare-app-proxy@sha256:<ac
 mise run images
 ```
 
+ローカルビルド名は `seedvarin-backend:local` と `seedvarin-gateway:local`。既存の開発スクリプト向けに `app-template-*:local` の別名も付きます。
+
 ### 配置時の設定
 
 - **Gateway**。公開オリジンの `/auth/callback` URL を OIDC プロバイダーに登録します。環境変数の資格情報は Gateway コンテナのみに設定します。認証付きの単一 Redis エンドポイントと、FastAPI が Key Vault から読み取るものと同じサービス資格情報を設定します。 [本番用 Proxy 設定](proxy/production.toml)
@@ -82,4 +90,12 @@ PROXY_SMOKE_ORIGIN=https://app.example.com mise run proxy-smoke
 ```bash
 mise run security-db
 mise run check
+```
+
+## 実行版アーカイブへの同梱
+
+v0.1.2 は実行版アーカイブの包装更新です。内包イメージとAPIの版は v0.1.1 です。検証済みのOCIアーカイブから、イメージを変更せずに導入手順・参照構成・依存通知を同梱した別のアーカイブを作成できます。元ファイルの上書きはできません。
+
+```bash
+python3 scripts/package-release.py /path/to/verified-oci-release.tar.gz /path/to/new-release.tar.gz
 ```

@@ -3,12 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Application Template</title>
+    <title>Seedvarin</title>
   </head>
   <body>
     <main>
-      <h1>Application Template</h1>
-      <p id="profile">Loading profile…</p>
+      <h1>Seedvarin</h1>
+      <section class="profile" aria-labelledby="profile-heading" data-state="loading">
+        <h2 id="profile-heading">Profile</h2>
+        <p id="profile" role="status" tabindex="-1">Loading profile…</p>
+        <a id="sign-in" class="button primary" href="/auth/login?return_to=/app/" hidden>Sign in</a>
+        <button id="retry" class="button" type="button" hidden>Retry</button>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
