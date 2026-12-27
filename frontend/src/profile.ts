@@ -26,6 +26,6 @@ export async function requestProfile(): Promise<{
 
 export function profileMessage(status: number, userId?: string): string {
   if (status === 401) return "Please sign in.";
-  if (status === 200 && userId) return `User ID: ${userId}`;
+  if (status === 200 && userId) return "Signed in.";
   return "Could not load your profile.";
 }

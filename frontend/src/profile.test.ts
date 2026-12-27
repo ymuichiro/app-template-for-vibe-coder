@@ -41,8 +41,8 @@ describe("requestProfile", () => {
 });
 
 describe("profileMessage", () => {
-  it("displays a normalized ID", () => {
-    expect(profileMessage(200, "p1_example")).toBe("User ID: p1_example");
+  it("announces sign-in without repeating the visible ID", () => {
+    expect(profileMessage(200, "p1_example")).toBe("Signed in.");
   });
   it("prompts for login after a 401 response", () => {
     expect(profileMessage(401)).toBe("Please sign in.");
