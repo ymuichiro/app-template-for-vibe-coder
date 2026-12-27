@@ -11,7 +11,6 @@
   --ink: #171717;
   --muted: #555555;
   --line: #d6d6d6;
-  --edge: #767676;
   --surface: #efefef;
   --accent: #175c50;
   --accent-hover: #10473d;
@@ -25,7 +24,6 @@
     --ink: #f1f1f1;
     --muted: #adadad;
     --line: #454545;
-    --edge: #969696;
     --surface: #292929;
     --accent: #a2d9c7;
     --accent-hover: #bde8db;
@@ -37,7 +35,6 @@
 @media (prefers-contrast: more) {
   :root {
     --line: var(--muted);
-    --edge: var(--ink);
   }
 }
 
@@ -78,9 +75,60 @@ h1 {
   margin: 0;
 }
 
-#profile:focus-visible {
+#profile:focus-visible,
+#profile-user-id:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+main:has(.profile[data-state="signed-out"]) {
+  max-inline-size: none;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.profile[data-state="signed-out"] {
+  padding: 0;
+  border: 0;
+}
+
+.profile[data-state="signed-out"] h2,
+.profile[data-state="signed-out"] #profile,
+.profile[data-state="signed-in"] #profile {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#profile-details {
+  margin: 0;
+}
+
+.profile-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding-block: 0.5rem;
+}
+
+.profile-row dt {
+  font-weight: 650;
+}
+
+.profile-row dd {
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--muted);
 }
 
 .profile[data-state="loading"] #profile {
@@ -97,7 +145,7 @@ h1 {
   align-items: center;
   min-block-size: 2.75rem;
   margin-block-start: 1rem;
-  border: 1px solid var(--edge);
+  border: 1px solid transparent;
   border-radius: 0.375rem;
   padding: 0.5rem 1rem;
   color: var(--ink);
@@ -116,6 +164,10 @@ h1 {
 .button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+.profile[data-state="signed-out"] .button {
+  margin-block-start: 0;
 }
 
 .button:hover:not([aria-disabled="true"]) {

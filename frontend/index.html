@@ -11,6 +11,12 @@
       <section class="profile" aria-labelledby="profile-heading" data-state="loading">
         <h2 id="profile-heading">Profile</h2>
         <p id="profile" role="status" tabindex="-1">Loading profile…</p>
+        <dl id="profile-details" hidden>
+          <div class="profile-row">
+            <dt>User ID</dt>
+            <dd id="profile-user-id" tabindex="-1"></dd>
+          </div>
+        </dl>
         <a id="sign-in" class="button primary" href="/auth/login?return_to=/app/" hidden>Sign in</a>
         <button id="retry" class="button" type="button" hidden>Retry</button>
       </section>
