@@ -1,4 +1,5 @@
-import { profileMessage, requestProfile } from "./profile";
+import { type ProfilePresentation, requestProfile } from "./profile";
+import "./vendor/notelligent-ui/notelligent-ui.css";
 import "./style.css";
 
 async function showProfile(): Promise<void> {
@@ -19,29 +20,25 @@ async function showProfile(): Promise<void> {
     element.textContent = "Loading profile…";
     retry.setAttribute("aria-disabled", "true");
 
-    let state: "signed-in" | "signed-out" | "error" = "error";
-    let message: string;
-    let resolvedUserId: string | undefined;
+    let presentation: ProfilePresentation;
     try {
-      const { status, userId } = await requestProfile();
-      if (status === 401) state = "signed-out";
-      if (status === 200 && userId) {
-        state = "signed-in";
-        resolvedUserId = userId;
-      }
-      message = profileMessage(status, userId);
+      presentation = await requestProfile();
     } catch (error) {
-      message =
-        error instanceof DOMException && error.name === "TimeoutError"
-          ? "The server did not respond."
-          : "Could not connect to the server.";
+      presentation = {
+        state: "error",
+        message:
+          error instanceof DOMException && error.name === "TimeoutError"
+            ? "The server did not respond."
+            : "Could not connect to the server.",
+      };
     }
 
+    const { state, message } = presentation;
     const restoreFocus = state !== "error" && document.activeElement === retry;
     panel.dataset.state = state;
     element.textContent = message;
     details.hidden = state !== "signed-in";
-    userIdValue.textContent = resolvedUserId ?? "";
+    userIdValue.textContent = state === "signed-in" ? presentation.userId : "";
     signIn.hidden = state !== "signed-out";
     retry.hidden = state !== "error";
     retry.removeAttribute("aria-disabled");

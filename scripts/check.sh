@@ -11,6 +11,16 @@ api_check() {
   git ls-files --error-unmatch frontend/openapi.json frontend/src/api.generated.ts >/dev/null
   bash scripts/generate-api.sh --check
 }
+vendor_check() {
+  (
+    cd frontend/src/vendor/notelligent-ui
+    if command -v sha256sum >/dev/null; then
+      sha256sum -c SHA256SUMS
+    else
+      shasum -a 256 -c SHA256SUMS
+    fi
+  )
+}
 case "${1:-all}" in
   lint) lint ;;
   typecheck) typecheck ;;
@@ -20,6 +30,7 @@ case "${1:-all}" in
     test -f frontend/pnpm-lock.yaml
     python scripts/check-tracked.py
     api_check
+    vendor_check
     lint
     frontend typecheck:python
     test_app

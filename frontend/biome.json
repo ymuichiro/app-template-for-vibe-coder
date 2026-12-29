@@ -1,5 +1,5 @@
 {
-  "files": {"includes": ["**", "!src/api.generated.ts", "!dist"]},
+  "files": {"includes": ["**", "!src/api.generated.ts", "!src/vendor", "!dist"]},
   "formatter": {"enabled": true, "indentStyle": "space", "indentWidth": 2},
   "linter": {"enabled": true, "rules": {"preset": "recommended"}}
 }

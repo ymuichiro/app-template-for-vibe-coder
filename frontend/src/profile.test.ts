@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { api } from "./api";
-import { profileMessage, requestProfile } from "./profile";
+import { profilePresentation, requestProfile } from "./profile";
 
 describe("requestProfile", () => {
   it("aborts a stalled request and allows a fresh request to succeed", async () => {
@@ -28,7 +28,8 @@ describe("requestProfile", () => {
       await vi.advanceTimersByTimeAsync(10_000);
       await timeout;
       await expect(requestProfile()).resolves.toEqual({
-        status: 200,
+        state: "signed-in",
+        message: "Signed in.",
         userId: "p1_example",
       });
       expect(request).toHaveBeenCalledTimes(2);
@@ -40,17 +41,36 @@ describe("requestProfile", () => {
   });
 });
 
-describe("profileMessage", () => {
+describe("profilePresentation", () => {
   it("announces sign-in without repeating the visible ID", () => {
-    expect(profileMessage(200, "p1_example")).toBe("Signed in.");
+    expect(profilePresentation(200, "p1_example")).toEqual({
+      state: "signed-in",
+      message: "Signed in.",
+      userId: "p1_example",
+    });
   });
-  it("prompts for login after a 401 response", () => {
-    expect(profileMessage(401)).toBe("Please sign in.");
+
+  it("prompts for login after a 401 response without using any ID", () => {
+    expect(profilePresentation(401, "p1_example")).toEqual({
+      state: "signed-out",
+      message: "Please sign in.",
+    });
   });
-  it("reports unavailable information for a failed or incomplete response", () => {
-    expect(profileMessage(503, "p1_example")).toBe(
-      "Could not load your profile.",
-    );
-    expect(profileMessage(200)).toBe("Could not load your profile.");
+
+  it.each([undefined, "", 42, {}, null])(
+    "does not announce sign-in for an incomplete or malformed ID (%s)",
+    (userId: unknown) => {
+      expect(profilePresentation(200, userId)).toEqual({
+        state: "error",
+        message: "Could not load your profile.",
+      });
+    },
+  );
+
+  it("does not display a user ID from a failed response", () => {
+    expect(profilePresentation(503, "p1_example")).toEqual({
+      state: "error",
+      message: "Could not load your profile.",
+    });
   });
 });

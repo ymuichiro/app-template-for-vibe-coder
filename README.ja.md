@@ -85,6 +85,8 @@ PROXY_SMOKE_ORIGIN=https://app.example.com mise run proxy-smoke
 
 ## 品質チェック
 
+プロフィール画面では固定版の [Notelligent UI のスタイルシート](frontend/src/vendor/notelligent-ui/README.md) を使用します。元のCSSとチェックサムをフロントエンドに同梱し、Viteでビルドします。
+
 初回は Trivy のデータベースを取得してから、ローカルの品質チェックを実行します。 [タスク定義](mise.toml)
 
 ```bash
