@@ -26,6 +26,7 @@
   --nui-action-hover: var(--accent-hover);
   --nui-action-active: var(--accent-hover);
   --nui-focus-color: var(--accent);
+  --nui-danger-text: var(--error);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -83,6 +84,10 @@ h1 {
 
 #profile {
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: inherit;
 }
 
 main:has(.profile[data-state="signed-out"]) {
@@ -137,10 +142,6 @@ main:has(.profile[data-state="signed-out"]) {
 
 .profile[data-state="loading"] #profile {
   color: var(--muted);
-}
-
-.profile[data-state="error"] #profile {
-  color: var(--error);
 }
 
 /* Keep profile spacing and the established control size. */

@@ -123,7 +123,7 @@ PROXY_SMOKE_ORIGIN=https://app.example.com mise run proxy-smoke
 
 ## Quality checks
 
-The profile controls use the fixed [Notelligent UI stylesheet](frontend/src/vendor/notelligent-ui/README.md). Its unmodified source and checksum are retained with the frontend and included in the Vite build.
+The profile controls use fixed [Notelligent UI 1.1.0 components](frontend/src/vendor/notelligent-ui/README.md). The unmodified sources and checksums are retained with the frontend and included in the Vite build.
 
 Fetch the Trivy database before the first run, then run the local quality gate. [Task definitions](mise.toml)
 

@@ -1,6 +1,10 @@
-import { type ProfilePresentation, requestProfile } from "./profile";
 import "./vendor/notelligent-ui/notelligent-ui.css";
 import "./style.css";
+import { type ProfilePresentation, requestProfile } from "./profile";
+import {
+  applyButton,
+  applyStatus,
+} from "./vendor/notelligent-ui/notelligent-ui.mjs";
 
 async function showProfile(): Promise<void> {
   const element = document.querySelector<HTMLParagraphElement>("#profile");
@@ -12,12 +16,21 @@ async function showProfile(): Promise<void> {
   if (!element || !panel || !details || !userIdValue || !signIn || !retry)
     return;
 
+  applyButton(retry);
+  const showStatus = (
+    state: ProfilePresentation["state"] | "loading",
+    message: string,
+  ): void => {
+    panel.dataset.state = state;
+    applyStatus(element, { tone: state === "error" ? "error" : "neutral" });
+    element.textContent = message;
+  };
+
   let loading = false;
   const loadProfile = async (): Promise<void> => {
     if (loading) return;
     loading = true;
-    panel.dataset.state = "loading";
-    element.textContent = "Loading profile…";
+    showStatus("loading", "Loading profile…");
     retry.setAttribute("aria-disabled", "true");
 
     let presentation: ProfilePresentation;
@@ -35,8 +48,7 @@ async function showProfile(): Promise<void> {
 
     const { state, message } = presentation;
     const restoreFocus = state !== "error" && document.activeElement === retry;
-    panel.dataset.state = state;
-    element.textContent = message;
+    showStatus(state, message);
     details.hidden = state !== "signed-in";
     userIdValue.textContent = state === "signed-in" ? presentation.userId : "";
     signIn.hidden = state !== "signed-out";
